@@ -69,7 +69,7 @@ No explanation, no markdown, just the JSON object.
 """
 
     response = client.chat.completions.create(
-        model="gemini-2.0-flash",
+        model="gpt-4o-mini",
         messages=[{"role": "user", "content": prompt}],
         response_format={"type": "json_object"}
     )
