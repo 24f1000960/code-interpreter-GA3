@@ -52,20 +52,29 @@ def analyze_error_with_ai(code: str, traceback_str: str) -> List[int]:
         base_url="https://aipipe.org/openai/v1"
     )
 
-    prompt = f"""
-Analyze this Python code and its error traceback.
-Identify the line number(s) where the error occurred.
+    # Number each line so AI can reference them accurately
+    numbered_code = "\n".join(f"{i+1}: {line}" for i, line in enumerate(code.splitlines()))
 
-CODE:
-{code}
+    prompt = f"""
+You are a Python error analyzer. Given the code and traceback below, identify which line number(s) in the ORIGINAL CODE contain the error.
+
+IMPORTANT RULES:
+- Lines are numbered starting from 1
+- Return the line number where the bug actually EXISTS in the code
+- For NameError: return the line where the undefined variable is used
+- For SyntaxError: return the line with the syntax mistake
+- For TypeError/ValueError/ZeroDivisionError: return the line that caused the issue
+- For IndexError/KeyError: return the line that accessed the invalid index/key
+- Do NOT just copy the line number from the traceback blindly — verify it matches the actual code
+
+CODE (with line numbers):
+{numbered_code}
 
 TRACEBACK:
 {traceback_str}
 
-Return ONLY a JSON object in this exact format:
-{{"error_lines": [3]}}
-
-No explanation, no markdown, just the JSON object.
+Return ONLY a JSON object like this (no explanation, no markdown):
+{{"error_lines": [1]}}
 """
 
     response = client.chat.completions.create(
